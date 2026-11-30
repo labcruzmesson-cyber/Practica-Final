@@ -3,7 +3,7 @@
 **Estudiante:** Manuel Alejandro Cruz Messón  
 **Matrícula:** 2025-0689  
 **Profesor:** Jonathan Rondón  
-**Video de demostración en vivo:** [Ver video en YouTube](https://youtu.be/TU_ENLACE_AQUI)
+**Video de demostración en vivo:** https://youtu.be/HZZTPb_zxEE
 
 ---
 
@@ -17,7 +17,7 @@ El objetivo de esta práctica es simular un escenario real en el que un atacante
 
 La infraestructura fue desplegada en **PNETLab** con un router Cisco (`R1-20250689`), un switch capa 2 (`SW1-20250689`), un equipo víctima (`PC-Usuario`) y un nodo atacante (`Kali-Atacante`).
 
-AQUI VA FOTO DE: DIAGRAMA DE LA TOPOLOGIA EN PNETLAB CON TU NOMBRE Y MATRICULA VISIBLES
+![TOPOLOGIA](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/TOPOLOGIA.png)
 
 ---
 
@@ -40,40 +40,77 @@ El esquema de direccionamiento IP está basado en la matrícula **2025-0689** ut
 
 Se configuraron los hostnames personalizados (`R1-20250689` y `SW1-20250689`), el pool DHCP legítimo en el router (`LAN_20250689`) y las VLANs `10` (`LAN_USUARIOS`) y `99` (`BLACKHOLE_AISLADA`) en el switch. Se verificó conectividad ICMP exitosa entre los hosts y la puerta de enlace.
 
-AQUI VA FOTO DE: CONECTIVIDAD BASE (PING EXITOSO Y ASIGNACION DHCP LEGITIMA EN PC-USUARIO)
+![DHCLIENT](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/DHCLIENT.png)
+![DHCLIENT](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/DHCBINDING.png)
 
 ---
 
 ### 4.2. DHCP Snooping (Mitigación de Servidor DHCP Falso)
 
 * **Ataque demostrado:** Se levantó un servidor DHCP no autorizado desde `Kali-Atacante` (`10.25.68.50`) asignando direcciones en el rango `10.25.68.200–210` y secuestrando la puerta de enlace de `PC-Usuario`.
+
+**ROUGE SERVER:**
+
+![ROUGE](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/ROGUESERVER.png)
+
+**ENVENENAMIENTO:**
+
+![ENVENENAMIENTO](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/DHCLIENT-ENVENENADO.png)
+
+**DESCUBRIMIENTO:**
+
+![ACK](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/DISCOVER-OFFER-RE-ACK.png)
+
 * **Mitigación implementada:** Se habilitó `ip dhcp snooping` en la `VLAN 10`, se desactivó la inserción de la Opción 82 (`no ip dhcp snooping information option`), se configuró el puerto `Gi0/0` hacia el router como confiable (`ip dhcp snooping trust`) y se aplicó un límite de tasa (`ip dhcp snooping limit rate 15`) en los puertos de acceso `Gi0/1` y `Gi0/2`.
 
-AQUI VA FOTO DE: ATAQUE DHCP ROGUE EXITOSO (PC-USUARIO RECIBIENDO IP FALSA .200 Y GATEWAY .50)
-
-AQUI VA FOTO DE: TABLA DE BINDINGS (show ip dhcp snooping binding) DEMOSTRANDO LA MITIGACION Y ASIGNACION LEGITIMA
+![MITI](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/DHCPSNOOPING-MITIGACION.png)
 
 ---
 
 ### 4.3. Dynamic ARP Inspection (Mitigación de ARP Spoofing)
 
 * **Ataque demostrado:** Desde `Kali-Atacante` se ejecutó envenenamiento de caché ARP (*Man-in-the-Middle*) suplantando la dirección MAC del gateway (`10.25.68.1`) ante `PC-Usuario` e interceptando su tráfico ICMP.
+
+ **ARP PC LEGITIMA ANTES:**
+
+![ARP](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/ARP-A-ANTES.png)
+
+**ATAQUE:**
+
+![AT](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/ARPSPOOF.png)
+
+**ARP PC LEGITIMA DESPUES:**
+
+![ARP](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/ARP-A-DESPUES.png)
+ 
 * **Mitigación implementada:** Se activó `ip arp inspection vlan 10` validando los paquetes ARP contra la tabla de *DHCP Snooping Binding*. Se declaró únicamente `Gi0/0` como puerto confiable (`ip arp inspection trust`) y se aplicó control de tasa en los puertos de acceso.
 
-AQUI VA FOTO DE: ATAQUE ARP SPOOFING EXITOSO (TABLA ARP ENVENENADA EN PC-USUARIO Y CAPTURA DE TRAFICO EN KALI)
-
-AQUI VA FOTO DE: ESTADISTICAS DE DAI (show ip arp inspection statistics vlan 10) MOSTRANDO PAQUETES DESCARTADOS (DROPPED)
+![ARP](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/ARPMITIGACION.png)
 
 ---
 
 ### 4.4. Port-Security (Mitigación de MAC Flooding)
 
 * **Ataque demostrado:** Se inundó la tabla CAM del switch desde `Kali-Atacante` generando miles de direcciones MAC aleatorias para degradar el reenvío L2.
+  
+**ATAQUE:**
+
+![ATAQUE](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/MACOF.png)
+
+**TABLA DESPUES:**
+
+![TABLA](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/MACADDRESSTABLECOUNT.png)
+
+
 * **Mitigación implementada:** Se habilitó `switchport port-security` en el puerto de acceso con un límite estricto de 2 direcciones MAC (`switchport port-security maximum 2`) y acción de bloqueo inmediato (`switchport port-security violation shutdown`).
 
-AQUI VA FOTO DE: ATAQUE MAC FLOODING EXITOSO (show mac address-table count DESBORDADA)
+**TABLA DESPUES DE MITIGACION:**
 
-AQUI VA FOTO DE: PUERTO EN ESTADO ERR-DISABLED (show interfaces Gi0/2 status Y show port-security interface Gi0/2)
+![A](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/MACDESPUES.png)
+
+**PORT-SECURITY:**
+
+![PORT](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/PORTSECURITY.png)
 
 ---
 
@@ -85,9 +122,13 @@ AQUI VA FOTO DE: PUERTO EN ESTADO ERR-DISABLED (show interfaces Gi0/2 status Y s
   * **Desactivación de DTP:** Aplicado `switchport nonegotiate` en todas las interfaces activas y en desuso.
   * **Aislamiento de puertos sin uso:** Los puertos libres (`Gi0/3`) fueron asignados a la `VLAN 99` (`BLACKHOLE_AISLADA`) y apagados administrativamente (`shutdown`).
 
-AQUI VA FOTO DE: CONFIGURACION DE STP, DTP Y PUERTOS APAGADOS EN VLAN 99 (show vlan brief Y show spanning-tree summary)
+**CONFIGURACION DE STP, DTP Y PUERTOS APAGADOS EN VLAN 99:**
 
-AQUI VA FOTO DE: BPDU GUARD ACTIVANDOSE Y PUERTO EN ERR-DISABLED (show interfaces status err-disabled Y show spanning-tree interface detail)
+![PORT](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/STP.png)
+
+**BPDU GUARD ACTIVANDOSE Y PUERTO EN ERR-DISABLED:**
+
+![BPDU](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/ERR-DISABLE-SWITC.png)
 
 ---
 
