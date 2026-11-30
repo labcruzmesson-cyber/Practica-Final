@@ -39,7 +39,7 @@ El esquema de direccionamiento IP está basado en la matrícula **2025-0689** ut
 
 ### 4.1. Direccionamiento y Conectividad Base
 
-Se configuraron los hostnames personalizados (`R1-20250689` y `SW1-20250689`), el pool DHCP legítimo en el router (`LAN_20250689`) y las VLANs `10` (`LAN_USUARIOS`) y `99` (`BLACKHOLE_AISLADA`) en el switch. Se verificó conectividad ICMP exitosa entre los hosts y la puerta de enlace.
+Se configuraron los hostnames personalizados (`R1-20250689` y `SW1-20250689`), el pool DHCP legítimo en el router (`LAN_20250689`) y las VLANs `10` (`LAN_USUARIOS`) y `99` (`BLACKHOLE_AISLADA`) en el switch.
 
 ![DHCLIENT](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/DHCLIENT.png)
 ![DHCLIENT](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/DHCBINDING.png)
