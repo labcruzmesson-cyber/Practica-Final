@@ -1,9 +1,10 @@
 # Laboratorio L4: Defensa contra Ataques de Capa 2
 
+**Video de demostración en vivo:** https://youtu.be/HZZTPb_zxEE
+
 **Estudiante:** Manuel Alejandro Cruz Messón  
 **Matrícula:** 2025-0689  
 **Profesor:** Jonathan Rondón  
-**Video de demostración en vivo:** https://youtu.be/HZZTPb_zxEE
 
 ---
 
@@ -15,7 +16,7 @@ El objetivo de esta práctica es simular un escenario real en el que un atacante
 
 ## 2. Diagrama de la Topología
 
-La infraestructura fue desplegada en **PNETLab** con un router Cisco (`R1-20250689`), un switch capa 2 (`SW1-20250689`), un equipo víctima (`PC-Usuario`) y un nodo atacante (`Kali-Atacante`).
+La infraestructura fue desplegada en **PNETLab** con un router Cisco (`R1-20250689`), un switch capa 2 (`SW1-20250689`), un equipo víctima (`PC-LEGITIMA`) y un nodo atacante (`PC-Kali`).
 
 ![TOPOLOGIA](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/TOPOLOGIA.png)
 
@@ -29,8 +30,8 @@ El esquema de direccionamiento IP está basado en la matrícula **2025-0689** ut
 | :--- | :--- | :--- | :--- | :--- |
 | **R1-20250689** | `Gi0/0` | `10.25.68.1/24` | N/A | VLAN 10 — Gateway y Servidor DHCP legítimo |
 | **SW1-20250689** | `SVI VLAN 10` | `10.25.68.2/24` | `10.25.68.1` | Gestión L2 (`Gi0/0` a R1, `Gi0/1` a PC, `Gi0/2` a Kali) |
-| **PC-Usuario** | `eth0` | `10.25.68.10/24` (DHCP) | `10.25.68.1` | VLAN 10 — Estación de trabajo víctima |
-| **Kali-Atacante** | `eth0` | `10.25.68.50/24` (Estática) | `10.25.68.1` | VLAN 10 — Equipo atacante |
+| **PC-LEGITIMA** | `eth0` | `10.25.68.145/24` (DHCP) | `10.25.68.1` | VLAN 10 — Estación de trabajo víctima |
+| **PC-Kali** | `eth0` | `10.25.68.50/24` (Estática) | `10.25.68.1` | VLAN 10 — Equipo atacante |
 
 ---
 
@@ -47,7 +48,7 @@ Se configuraron los hostnames personalizados (`R1-20250689` y `SW1-20250689`), e
 
 ### 4.2. DHCP Snooping (Mitigación de Servidor DHCP Falso)
 
-* **Ataque demostrado:** Se levantó un servidor DHCP no autorizado desde `Kali-Atacante` (`10.25.68.50`) asignando direcciones en el rango `10.25.68.200–210` y secuestrando la puerta de enlace de `PC-Usuario`.
+* **Ataque demostrado:** Se levantó un servidor DHCP no autorizado desde `PC-Kali` (`10.25.68.50`) asignando direcciones en el rango `10.25.68.200–210` y secuestrando la puerta de enlace de `PC-LEGITIMA`.
 
 **ROUGE SERVER:**
 
@@ -69,7 +70,7 @@ Se configuraron los hostnames personalizados (`R1-20250689` y `SW1-20250689`), e
 
 ### 4.3. Dynamic ARP Inspection (Mitigación de ARP Spoofing)
 
-* **Ataque demostrado:** Desde `Kali-Atacante` se ejecutó envenenamiento de caché ARP (*Man-in-the-Middle*) suplantando la dirección MAC del gateway (`10.25.68.1`) ante `PC-Usuario` e interceptando su tráfico ICMP.
+* **Ataque demostrado:** Desde `PC-Kali` se ejecutó envenenamiento de caché ARP (*Man-in-the-Middle*) suplantando la dirección MAC del gateway (`10.25.68.1`) ante `PC-LEGITIMA` e interceptando su tráfico ICMP.
 
  **ARP PC LEGITIMA ANTES:**
 
@@ -91,7 +92,7 @@ Se configuraron los hostnames personalizados (`R1-20250689` y `SW1-20250689`), e
 
 ### 4.4. Port-Security (Mitigación de MAC Flooding)
 
-* **Ataque demostrado:** Se inundó la tabla CAM del switch desde `Kali-Atacante` generando miles de direcciones MAC aleatorias para degradar el reenvío L2.
+* **Ataque demostrado:** Se inundó la tabla CAM del switch desde `PC-Kali` generando miles de direcciones MAC aleatorias para degradar el reenvío L2.
   
 **ATAQUE:**
 
@@ -132,14 +133,3 @@ Se configuraron los hostnames personalizados (`R1-20250689` y `SW1-20250689`), e
 
 ---
 
-## 5. Estructura del Repositorio
-
-```text
-.
-├── README.md
-├── configs/
-│   ├── R1-20250689.cfg
-│   └── SW1-20250689.cfg
-└── imagenes/
-    └── (capturas de evidencia incrustadas en este documento)
-```
