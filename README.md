@@ -129,7 +129,7 @@ Se configuraron los hostnames personalizados (`R1-20250689` y `SW1-20250689`), e
 
 **BPDU GUARD ACTIVANDOSE Y PUERTO EN ERR-DISABLED:**
 
-![BPDU](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/ERR-DISABLE-SWITC.png)
+![BPDU](https://github.com/labcruzmesson-cyber/Practica-Final/blob/main/IMAGENES/ERRR.png)
 
 ---
 
