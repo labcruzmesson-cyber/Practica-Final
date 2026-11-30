@@ -1,4 +1,4 @@
-# Laboratorio L4: Defensa contra Ataques de Capa 2
+# PRACTICA FINAL
 
 **Video de demostración en vivo:** https://youtu.be/HZZTPb_zxEE
 
